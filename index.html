@@ -3,518 +3,760 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HIDDEN TRACE | Digital Forensics</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HIDDEN TRACE | Virtual Forensics Lab</title>
 <style>
-:root {
-  --bg:#080d13;
-  --panel:#111b26;
-  --panel2:#172432;
-  --green:#16c79a;
-  --text:#e6edf3;
-  --muted:#91a3b5;
-  --border:#26394a;
-  --red:#ff626c;
+:root{
+ --bg:#080d13;--panel:#111c28;--panel2:#192838;
+ --green:#16c79a;--text:#e7edf3;--muted:#91a3b5;
+ --border:#304253;--red:#ff6470;--yellow:#edc66c;
 }
 *{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:Arial,sans-serif;
-}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
 button,input{font:inherit}
-button{cursor:pointer}
-header{
-  height:65px;padding:0 25px;border-bottom:1px solid var(--border);
-  display:flex;align-items:center;justify-content:space-between;
-  background:#0c141e;position:sticky;top:0;z-index:5;
-}
-.brand{font-size:19px;font-weight:bold;letter-spacing:2px}
-.brand span{color:var(--green)}
-.header-right{display:flex;gap:12px;align-items:center}
-.status{color:var(--green);font-size:12px}
-button{
-  background:var(--green);color:#06140f;border:0;
-  border-radius:5px;padding:10px 15px;font-weight:bold;
-}
-button.secondary{
-  background:var(--panel2);color:var(--text);
-  border:1px solid var(--border);
-}
+button{cursor:pointer;border:0;border-radius:5px;padding:10px 14px;background:var(--green);color:#07140f;font-weight:bold}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--border)}
 button:disabled{opacity:.4;cursor:not-allowed}
-.layout{
-  display:grid;grid-template-columns:245px 1fr;
-  min-height:calc(100vh - 65px);
+header{height:60px;background:#0c141e;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:relative;z-index:20}
+.brand{font-weight:bold;letter-spacing:2px;font-size:18px}
+.brand span{color:var(--green)}
+.top-actions{display:flex;gap:9px;align-items:center}
+.small-status{font-size:11px;color:var(--green)}
+#hintBtn{background:#263b4b;color:#f4d17b;border:1px solid #53616b}
+#languageBtn{background:#172633;color:white;border:1px solid var(--border)}
+#startScreen{position:fixed;inset:60px 0 0;background:radial-gradient(ellipse at center,#17302f,#080d13 65%);display:flex;align-items:center;justify-content:center;z-index:30;padding:20px}
+.start-card{width:min(570px,100%);text-align:center;background:#101b27;border:1px solid var(--border);border-radius:12px;padding:35px;box-shadow:0 25px 90px #0009}
+.logo{font-size:48px;margin-bottom:12px}
+.start-card h1{letter-spacing:4px;font-size:29px;margin:8px}
+.start-card h1 span{color:var(--green)}
+.start-card p{color:var(--muted);font-size:14px;line-height:1.8}
+.start-card button{margin-top:18px;padding:14px 28px}
+.start-note{font-size:10px!important;margin-top:22px}
+#desktop{
+ height:calc(100vh - 60px);
+ min-height:500px;
+ position:relative;
+ overflow:hidden;
+ background:
+ radial-gradient(ellipse at 70% 20%,#17403944,transparent 40%),
+ linear-gradient(140deg,#101e2a,#0a111b 60%,#102a2a);
+ display:none;
 }
-aside{
-  background:#0c141e;border-right:1px solid var(--border);
-  padding:20px 13px;
+.desktop-icons{
+ position:absolute;top:20px;left:18px;display:grid;
+ grid-template-columns:85px;gap:13px;
 }
-.section-label{
-  color:var(--muted);font-size:10px;letter-spacing:2px;
-  margin:20px 10px 9px;
+.desk-icon{
+ width:80px;min-height:78px;padding:6px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:6px;border:1px solid transparent;border-radius:5px;
+ cursor:pointer;text-align:center;font-size:11px;user-select:none;
 }
-.nav{
-  display:flex;gap:11px;padding:12px 10px;
-  border-radius:5px;color:var(--muted);font-size:13px;
-  margin-bottom:4px;
+.desk-icon:hover,.desk-icon.selected{background:#ffffff17;border-color:#ffffff25}
+.desk-icon .emoji{font-size:32px}
+.desk-icon small{font-size:10px;color:#e2eaf0;overflow-wrap:anywhere}
+.window{
+ position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);
+ width:min(790px,94vw);height:min(510px,76vh);
+ background:#101923;border:1px solid #405568;border-radius:8px;
+ box-shadow:0 20px 70px #000a;display:none;overflow:hidden;
 }
-.nav.active{background:#17332f;color:var(--green)}
-.nav .num{margin-left:auto;font-size:11px}
-main{padding:28px;max-width:1250px;width:100%;margin:auto}
-h1{font-size:25px;margin:0 0 8px}
-.subtitle{color:var(--muted);font-size:13px}
-.grid{
-  display:grid;grid-template-columns:repeat(3,1fr);
-  gap:13px;margin:22px 0;
+.window.active{display:flex;flex-direction:column}
+.win-head{
+ height:38px;background:#1a2937;display:flex;align-items:center;
+ justify-content:space-between;padding:0 12px;font-size:12px;flex-shrink:0;
 }
-.card{
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:8px;padding:17px;
+.win-controls{display:flex;gap:7px}
+.win-controls button{padding:2px 9px;background:#293b4c;color:white;font-size:12px}
+.win-controls button.close{background:#a63c49}
+.win-content{padding:14px;overflow:auto;flex:1}
+.taskbar{
+ position:absolute;bottom:0;left:0;right:0;height:48px;
+ background:#0a121ddf;border-top:1px solid #ffffff22;
+ display:flex;align-items:center;padding:0 12px;gap:12px;backdrop-filter:blur(12px);
 }
-.card h3{font-size:13px;margin:0 0 12px}
-.card p{font-size:12px;color:var(--muted);line-height:1.6}
-.big{font-size:21px;color:var(--green);font-weight:bold}
-.workspace{
-  display:grid;grid-template-columns:1.2fr .8fr;gap:15px;
-}
-.panel{
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:8px;overflow:hidden;margin-bottom:15px;
-}
-.panel-head{
-  background:var(--panel2);padding:13px 16px;
-  font-size:12px;font-weight:bold;display:flex;
-  justify-content:space-between;align-items:center;
-}
-.panel-body{padding:17px}
+.start-menu{font-size:22px;color:var(--green);cursor:pointer}
+.task-app{background:#192a38;border:1px solid var(--border);padding:7px 12px;border-radius:5px;font-size:12px;cursor:pointer}
+.clock{margin-left:auto;font-size:11px;color:#d4e0e9}
 .terminal{
-  background:#050a0e;border:1px solid #1b302f;
-  border-radius:5px;padding:15px;height:240px;
-  overflow:auto;font:12px/1.8 Consolas,monospace;
-  color:#9bb8ad;white-space:pre-wrap;
+ background:#050a0f;border:1px solid #263d3c;border-radius:5px;
+ height:100%;min-height:250px;padding:12px;display:flex;flex-direction:column;
+ font:12px/1.65 Consolas,monospace;
 }
-.green{color:var(--green)}
-.yellow{color:#f3c969}
-.red{color:var(--red)}
-.file{
-  display:flex;align-items:center;gap:12px;
-  padding:12px;border-bottom:1px solid var(--border);
-  font-size:13px;
+.terminal-output{flex:1;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.term-line{color:#a5c0b6}
+.term-green{color:var(--green)}
+.term-yellow{color:var(--yellow)}
+.term-red{color:var(--red)}
+.term-input-row{display:flex;align-items:center;gap:7px;margin-top:8px}
+.prompt{color:var(--green);white-space:nowrap}
+.term-input{background:transparent;border:0;border-top:1px solid #233c38;border-radius:0;color:white;padding:10px 2px;margin:0;outline:none;flex:1;min-width:0;font:12px Consolas,monospace}
+.term-input:focus{border-color:var(--green)}
+.file-row{
+ display:flex;align-items:center;gap:12px;padding:12px;
+ border-bottom:1px solid var(--border);font-size:13px;cursor:pointer;
 }
-.file:last-child{border:0}
-.file-icon{font-size:22px}
-.file small{display:block;color:var(--muted);margin-top:4px}
-.lock{margin-left:auto;color:#e7b85d}
-.tool{
-  display:flex;justify-content:space-between;align-items:center;
-  padding:13px 0;border-bottom:1px solid var(--border);
-  font-size:13px;
+.file-row:hover{background:#ffffff0b}
+.file-row .emoji{font-size:24px}
+.file-row small{display:block;color:var(--muted);margin-top:4px}
+.file-row .tag{margin-left:auto;color:var(--yellow);font-size:10px}
+.desktop-title{font-size:13px;color:var(--muted);margin-bottom:12px}
+.note-paper{
+ background:#f0eee4;color:#202020;padding:25px;border-radius:3px;
+ font:13px/1.8 Consolas,monospace;min-height:220px;white-space:pre-wrap;
 }
-.tool:last-child{border:0}
-input{
-  width:100%;background:#080f16;color:white;
-  border:1px solid var(--border);padding:12px;
-  border-radius:5px;outline:none;margin:10px 0;
+.hint-box{
+ position:fixed;right:20px;bottom:70px;width:min(330px,90vw);
+ background:#172535;border:1px solid #b28e4b;border-radius:8px;
+ padding:17px;z-index:40;box-shadow:0 10px 40px #0009;display:none;
 }
-input:focus{border-color:var(--green)}
-.progress{
-  height:6px;background:#243441;border-radius:10px;
-  margin:13px 0;overflow:hidden;
+.hint-box h3{color:var(--yellow);margin:0 0 10px;font-size:14px}
+.hint-box p{font-size:13px;line-height:1.7;color:#d8e0e7}
+.hint-box button{margin-top:7px}
+#missionPanel{
+ position:fixed;left:20px;bottom:65px;width:235px;
+ background:#101b27dd;border:1px solid var(--border);
+ border-radius:7px;padding:13px;z-index:5;font-size:11px;
+ backdrop-filter:blur(10px);
 }
-.progress div{height:100%;width:0;background:var(--green);transition:width .4s}
-.image-preview{
-  width:100%;height:155px;object-fit:contain;
-  background:#080d13;border:1px solid var(--border);
-  border-radius:5px;margin:10px 0;
+#missionPanel b{color:var(--green)}
+.mission-progress{height:5px;background:#273847;margin:9px 0;border-radius:5px;overflow:hidden}
+.mission-progress div{height:100%;width:0;background:var(--green);transition:.4s}
+.mission-step{color:var(--muted);margin:7px 0}
+.mission-step.done{color:var(--green)}
+#finalPanel{
+ display:none;position:fixed;inset:0;background:#050a0fee;
+ z-index:60;align-items:center;justify-content:center;padding:20px;
 }
-.result{
-  padding:12px;background:#102c26;border:1px solid #1b604e;
-  color:var(--green);border-radius:5px;margin-top:12px;
-  font:12px Consolas,monospace;display:none;
-  overflow-wrap:anywhere;
+.final-card{
+ width:min(460px,100%);background:#12202c;border:1px solid var(--green);
+ border-radius:12px;padding:28px;text-align:center;
 }
-.mission{
-  border-left:3px solid var(--green);
-  background:#11231f;padding:16px;margin:20px 0;
-  font-size:13px;line-height:1.7;
+.final-card h2{color:var(--green)}
+.final-card p{font-size:13px;color:var(--muted);line-height:1.7}
+.final-card input{width:100%;padding:13px;background:#080e15;border:1px solid var(--border);color:white;border-radius:5px;margin:12px 0}
+#toast{
+ position:fixed;top:75px;left:50%;transform:translateX(-50%);
+ background:#152a2b;border:1px solid var(--green);padding:12px 18px;
+ border-radius:6px;font-size:12px;z-index:80;display:none;
 }
-footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
-.hidden{display:none!important}
-[dir=rtl] .layout{grid-template-columns:245px 1fr}
-[dir=rtl] aside{border-right:0;border-left:1px solid var(--border)}
-[dir=rtl] .mission{border-left:0;border-right:3px solid var(--green)}
-@media(max-width:800px){
- .layout{grid-template-columns:1fr}
- aside{border:0;border-bottom:1px solid var(--border)}
- aside .nav{display:inline-flex}
- .section-label{display:none}
- .workspace{grid-template-columns:1fr}
- .grid{grid-template-columns:1fr 1fr}
- main{padding:15px}
+#progressText{color:var(--green)}
+@media(max-width:650px){
+ #missionPanel{left:8px;bottom:55px;width:190px}
+ .window{width:96vw;height:65vh}
+ .desktop-icons{grid-template-columns:75px}
+ .brand{font-size:14px}
+ .small-status{display:none}
 }
-@media(max-width:450px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 
 <header>
-  <div class="brand">HIDDEN <span>TRACE</span></div>
-  <div class="header-right">
-    <span class="status">● SIMULATION ONLINE</span>
-    <button class="secondary" onclick="toggleLang()" id="langBtn">العربية</button>
-  </div>
+ <div class="brand">HIDDEN <span>TRACE</span></div>
+ <div class="top-actions">
+  <span class="small-status" id="onlineStatus">● SIMULATION READY</span>
+  <button id="hintBtn" onclick="showHint()">💡 <span data-en="HINT" data-ar="تلميح">HINT</span></button>
+  <button id="languageBtn" onclick="toggleLanguage()">العربية</button>
+ </div>
 </header>
 
-<div class="layout">
-<aside>
-  <div class="section-label" data-en="INVESTIGATION" data-ar="التحقيق">INVESTIGATION</div>
-  <div class="nav active">◈ <span data-en="Case Dashboard" data-ar="لوحة القضية">Case Dashboard</span></div>
-  <div class="nav">▣ <span data-en="Evidence Locker" data-ar="خزانة الأدلة">Evidence Locker</span></div>
-  <div class="nav">⌘ <span data-en="Analysis Tools" data-ar="أدوات التحليل">Analysis Tools</span></div>
-  <div class="nav">▤ <span data-en="Investigation Log" data-ar="سجل التحقيق">Investigation Log</span></div>
-
-  <div class="section-label" data-en="CASE STATUS" data-ar="حالة القضية">CASE STATUS</div>
-  <div class="card">
-    <div class="subtitle" data-en="Progress" data-ar="التقدم">Progress</div>
-    <div class="big" id="progressText">0%</div>
-    <div class="progress"><div id="progressBar"></div></div>
-    <div class="subtitle" id="stageText">Stage 1 / 5</div>
-  </div>
-  <div class="section-label">CASE ID</div>
-  <div class="nav"># HT-001</div>
-</aside>
-
-<main>
-  <div class="subtitle">DIGITAL FORENSICS / CASE HT-001</div>
-  <h1 data-en="The Hidden Evidence" data-ar="الدليل المخفي">The Hidden Evidence</h1>
-  <div class="subtitle" data-en="A password recovery and digital investigation challenge."
-       data-ar="قضية تحقيق رقمي واكتشاف كلمات مرور وأدلة مخفية.">
-    A password recovery and digital investigation challenge.
-  </div>
-
-  <div class="mission">
-    <strong data-en="MISSION BRIEFING" data-ar="موجز المهمة">MISSION BRIEFING</strong>
-    <p data-en="An encrypted archive was recovered from a suspicious workstation. Your task is to investigate the archive, inspect its files, discover hidden information inside an image, recover a password and submit the final answer."
-       data-ar="لقينا ملف مضغوط ومقفول بكلمة مرور داخل جهاز مشبوه. مهمتك تفتح الملف، وتفتش محتوياته، وتكتشف المعلومات المخفية داخل صورة، وتستخرج الهاش، ثم توصل لكلمة المرور النهائية.">
-      An encrypted archive was recovered from a suspicious workstation.
-    </p>
-    <small class="yellow" data-en="All tools in this environment are simulated for training."
-       data-ar="تنبيه: جميع الأدوات داخل المختبر محاكاة تعليمية وليست أدوات كسر حقيقية.">
-       All tools in this environment are simulated for training.
-    </small>
-  </div>
-
-  <div class="grid">
-    <div class="card">
-      <h3 data-en="DIFFICULTY" data-ar="الصعوبة">DIFFICULTY</h3>
-      <div class="big" data-en="BEGINNER" data-ar="مبتدئ">BEGINNER</div>
-    </div>
-    <div class="card">
-      <h3 data-en="EVIDENCE FILES" data-ar="ملفات الأدلة">EVIDENCE FILES</h3>
-      <div class="big">04</div>
-    </div>
-    <div class="card">
-      <h3 data-en="POINTS" data-ar="النقاط">POINTS</h3>
-      <div class="big" id="points">0</div>
-    </div>
-  </div>
-
-  <div class="workspace">
-    <div>
-      <div class="panel">
-        <div class="panel-head">
-          <span data-en="EVIDENCE LOCKER" data-ar="خزانة الأدلة">EVIDENCE LOCKER</span>
-          <span class="yellow">SEALED</span>
-        </div>
-        <div class="panel-body">
-          <div class="file">
-            <span class="file-icon">📦</span>
-            <div><b>evidence.zip</b><small>Encrypted archive / 2.4 MB</small></div>
-            <span class="lock" id="zipLock">🔒</span>
-          </div>
-          <div id="archiveFiles" class="hidden">
-            <div class="file"><span class="file-icon">🖼️</span>
-              <div><b>field_photo.png</b><small>Image / 1.8 MB</small></div>
-            </div>
-            <div class="file"><span class="file-icon">📄</span>
-              <div><b>readme.txt</b><small>Text / 240 bytes</small></div>
-            </div>
-            <div class="file"><span class="file-icon">📋</span>
-              <div><b>system.log</b><small>Log / 4 KB</small></div>
-            </div>
-            <div class="file hidden" id="hiddenFile">
-              <span class="file-icon">📝</span>
-              <div><b>hidden_note.txt</b><small>Recovered hidden data</small></div>
-              <span class="green">NEW</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <span data-en="SIMULATED TERMINAL" data-ar="الطرفية الوهمية">SIMULATED TERMINAL</span>
-          <span class="green">● READY</span>
-        </div>
-        <div class="panel-body">
-          <div class="terminal" id="terminal">HIDDEN TRACE TERMINAL v1.0
-Educational simulation environment.
-Type 'help' to view available commands.
-
-analyst@hidden-trace:~$ _</div>
-          <input id="command" placeholder="Type help and press Enter..."
-                 onkeydown="if(event.key==='Enter')runCommand()">
-          <button class="secondary" onclick="runCommand()" data-en="Execute Command" data-ar="تنفيذ الأمر">Execute Command</button>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head" data-en="FINAL SUBMISSION" data-ar="الإجابة النهائية">FINAL SUBMISSION</div>
-        <div class="panel-body">
-          <p class="subtitle" data-en="Enter the recovered password to complete the case."
-             data-ar="اكتب كلمة المرور اللي اكتشفتها عشان تنهي القضية.">
-             Enter the recovered password to complete the case.
-          </p>
-          <input id="finalAnswer" placeholder="Enter final password...">
-          <button onclick="submitAnswer()" data-en="Submit Answer" data-ar="إرسال الإجابة">Submit Answer</button>
-          <div id="finalResult" class="result"></div>
-        </div>
-      </div>
-    </div>
-
-    <div>
-      <div class="panel">
-        <div class="panel-head" data-en="INVESTIGATION TOOLS" data-ar="أدوات التحقيق">INVESTIGATION TOOLS</div>
-        <div class="panel-body">
-
-          <div class="tool">
-            <div><b>ZIP Audit Simulator</b><p class="subtitle">Archive password simulation</p></div>
-            <button id="zipBtn" onclick="zipAudit()">Run</button>
-          </div>
-          <div id="zipProgress" class="progress"><div></div></div>
-          <div id="zipResult" class="result"></div>
-
-          <div class="tool">
-            <div><b>Stego Analyzer</b><p class="subtitle">Image metadata inspection</p></div>
-            <button id="stegoBtn" onclick="stegoScan()" disabled>Run</button>
-          </div>
-          <div id="stegoResult" class="result"></div>
-
-          <img id="evidenceImage" class="image-preview"
-            alt="Evidence image"
-            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Crect width='100%25' height='100%25' fill='%23172432'/%3E%3Ccircle cx='300' cy='130' r='65' fill='%232b574d'/%3E%3Cpath d='M0 250 L160 120 L300 240 L440 100 L600 260 V300 H0Z' fill='%230e2525'/%3E%3Ctext x='300' y='285' text-anchor='middle' fill='%2316c79a' font-size='17'%3EEVIDENCE IMAGE - HT001%3C/text%3E%3C/svg%3E">
-
-          <div class="tool">
-            <div><b>Hash Analyzer</b><p class="subtitle">Hash identification simulation</p></div>
-            <button id="hashAnalyzeBtn" onclick="analyzeHash()" disabled>Run</button>
-          </div>
-          <div id="hashAnalyzeResult" class="result"></div>
-
-          <div class="tool">
-            <div><b>Password Recovery Simulator</b><p class="subtitle">Dictionary simulation</p></div>
-            <button id="hashCrackBtn" onclick="crackHash()" disabled>Run</button>
-          </div>
-          <div id="hashCrackResult" class="result"></div>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head" data-en="INVESTIGATION NOTES" data-ar="ملاحظات التحقيق">INVESTIGATION NOTES</div>
-        <div class="panel-body">
-          <div id="notes" class="subtitle">No evidence recovered yet.</div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <footer>HIDDEN TRACE © 2026 — EDUCATIONAL CTF SIMULATOR</footer>
-</main>
+<div id="startScreen">
+ <div class="start-card">
+  <div class="logo">⌘</div>
+  <h1>HIDDEN <span>TRACE</span></h1>
+  <p data-en="VIRTUAL DIGITAL FORENSICS LAB" data-ar="مختبر التحقيق الجنائي الرقمي الافتراضي">VIRTUAL DIGITAL FORENSICS LAB</p>
+  <p data-en="A workstation has been recovered. An encrypted archive is waiting on its desktop. Your job is to investigate, recover the evidence and discover the final password."
+     data-ar="تم استرجاع جهاز كمبيوتر مشبوه. فيه ملف مضغوط مقفل على سطح المكتب. مهمتك تحقق في الملفات، وتكتشف الأدلة المخفية، وتوصل لكلمة المرور الأخيرة.">
+   A workstation has been recovered. An encrypted archive is waiting on its desktop.
+  </p>
+  <button onclick="bootComputer()" data-en="⏻ POWER ON COMPUTER" data-ar="⏻ تشغيل الكمبيوتر">⏻ POWER ON COMPUTER</button>
+  <p class="start-note" data-en="EDUCATIONAL SIMULATION • ALL TOOLS ARE FICTIONAL"
+     data-ar="محاكاة تعليمية • جميع الأدوات وهمية">EDUCATIONAL SIMULATION • ALL TOOLS ARE FICTIONAL</p>
+ </div>
 </div>
 
+<div id="desktop">
+ <div class="desktop-icons">
+  <div class="desk-icon" draggable="true" data-file="evidence.zip" ondblclick="openZip()" onclick="selectIcon(this)" ondragstart="dragFile(event)">
+   <div class="emoji">📦</div><small>evidence.zip</small>
+  </div>
+  <div class="desk-icon" draggable="true" data-file="passwords.txt" ondblclick="openWordlist()" onclick="selectIcon(this)" ondragstart="dragFile(event)">
+   <div class="emoji">📋</div><small>passwords.txt</small>
+  </div>
+  <div class="desk-icon" ondblclick="openWindow('computer')" onclick="selectIcon(this)">
+   <div class="emoji">💻</div><small>My Computer</small>
+  </div>
+  <div class="desk-icon" ondblclick="openWindow('terminal')" onclick="selectIcon(this)">
+   <div class="emoji">⌨️</div><small>Terminal</small>
+  </div>
+  <div class="desk-icon" ondblclick="openWindow('recycle')" onclick="selectIcon(this)">
+   <div class="emoji">🗑️</div><small>Recycle Bin</small>
+  </div>
+ </div>
+
+ <div id="terminalWindow" class="window">
+  <div class="win-head">
+   <span>⌨️ Terminal — analyst@workstation</span>
+   <div class="win-controls">
+    <button onclick="minimizeWindow('terminalWindow')">−</button>
+    <button onclick="maximizeWindow('terminalWindow')">□</button>
+    <button class="close" onclick="closeWindow('terminalWindow')">×</button>
+   </div>
+  </div>
+  <div class="win-content">
+   <div class="terminal" id="terminal">
+    <div class="terminal-output" id="terminalOutput">HIDDEN TRACE TERMINAL v2.0
+Virtual workstation initialized.
+Type 'help' to view available commands.
+
+</div>
+    <div class="term-input-row">
+     <span class="prompt">analyst@HT-001:~$</span>
+     <input id="termInput" class="term-input" autocomplete="off" spellcheck="false"
+       placeholder="Type a command..." onkeydown="terminalKey(event)"
+       ondragover="event.preventDefault()" ondrop="dropFile(event)">
+    </div>
+   </div>
+  </div>
+ </div>
+
+ <div id="explorerWindow" class="window">
+  <div class="win-head">
+   <span id="explorerTitle">📁 File Explorer</span>
+   <div class="win-controls">
+    <button onclick="minimizeWindow('explorerWindow')">−</button>
+    <button onclick="maximizeWindow('explorerWindow')">□</button>
+    <button class="close" onclick="closeWindow('explorerWindow')">×</button>
+   </div>
+  </div>
+  <div class="win-content" id="explorerContent"></div>
+ </div>
+
+ <div id="noteWindow" class="window">
+  <div class="win-head">
+   <span>📝 Notepad — hidden_note.txt</span>
+   <div class="win-controls">
+    <button onclick="minimizeWindow('noteWindow')">−</button>
+    <button class="close" onclick="closeWindow('noteWindow')">×</button>
+   </div>
+  </div>
+  <div class="win-content">
+   <div class="note-paper" id="noteContent"></div>
+  </div>
+ </div>
+
+ <div id="imageWindow" class="window">
+  <div class="win-head">
+   <span>🖼️ Image Viewer — field_photo.png</span>
+   <div class="win-controls">
+    <button class="close" onclick="closeWindow('imageWindow')">×</button>
+   </div>
+  </div>
+  <div class="win-content">
+   <div style="text-align:center;padding:20px">
+    <div style="font-size:110px">🌄</div>
+    <h3>FIELD PHOTO — EVIDENCE 02</h3>
+    <p style="color:var(--muted);font-size:12px">Image file recovered from evidence archive.</p>
+    <p style="color:var(--yellow);font-size:11px">File properties: 1920 × 1080 • PNG</p>
+   </div>
+  </div>
+ </div>
+
+ <div id="computerWindow" class="window">
+  <div class="win-head">
+   <span>💻 My Computer</span>
+   <div class="win-controls"><button class="close" onclick="closeWindow('computerWindow')">×</button></div>
+  </div>
+  <div class="win-content">
+   <div class="file-row"><span class="emoji">💾</span><div><b>Local Disk (C:)</b><small>System drive</small></div></div>
+   <div class="file-row"><span class="emoji">📁</span><div><b>Desktop</b><small>Current user workspace</small></div></div>
+   <div class="file-row"><span class="emoji">📁</span><div><b>Documents</b><small>Investigation files</small></div></div>
+  </div>
+ </div>
+
+ <div id="recycleWindow" class="window">
+  <div class="win-head"><span>🗑️ Recycle Bin</span><div class="win-controls"><button class="close" onclick="closeWindow('recycleWindow')">×</button></div></div>
+  <div class="win-content"><p style="color:var(--muted)">The Recycle Bin is empty.</p></div>
+ </div>
+
+ <div class="taskbar">
+  <span class="start-menu" onclick="openWindow('computer')">⊞</span>
+  <span class="task-app" onclick="openWindow('terminal')">⌨️ Terminal</span>
+  <span class="task-app" onclick="openWindow('explorer')">📁 Explorer</span>
+  <span class="clock" id="clock">00:00</span>
+ </div>
+</div>
+
+<div id="missionPanel">
+ <b>CASE HT-001</b>
+ <div class="mission-progress"><div id="missionBar"></div></div>
+ <div id="progressText">0% — NOT STARTED</div>
+ <div class="mission-step" id="s1">○ Unlock archive</div>
+ <div class="mission-step" id="s2">○ Inspect image</div>
+ <div class="mission-step" id="s3">○ Recover hidden note</div>
+ <div class="mission-step" id="s4">○ Recover final password</div>
+ <div class="mission-step" id="s5">○ Submit final answer</div>
+</div>
+
+<div id="hintBox" class="hint-box">
+ <h3>💡 INVESTIGATION HINT</h3>
+ <p id="hintText"></p>
+ <button class="secondary" onclick="nextHint()" id="nextHintBtn">Next hint</button>
+ <button class="secondary" onclick="closeHint()">Close</button>
+</div>
+
+<div id="finalPanel">
+ <div class="final-card">
+  <div style="font-size:45px">🏆</div>
+  <h2>MISSION COMPLETE</h2>
+  <p id="finalMessage">You successfully investigated the evidence.</p>
+  <input id="finalAnswer" placeholder="Enter the final password">
+  <button onclick="checkFinal()" style="width:100%">VERIFY PASSWORD</button>
+  <p id="finalFeedback"></p>
+  <button class="secondary" onclick="closeFinal()" style="margin-top:8px">Back to desktop</button>
+ </div>
+</div>
+<div id="toast"></div>
+
 <script>
-let lang = "en";
-let stage = 0;
-let points = 0;
-let recovered = false;
+/* =====================================================
+   HIDDEN TRACE — VIRTUAL FORENSICS SIMULATOR
+   All investigation tools and results are fictional.
+   جميع أدوات التحقيق والنتائج هنا محاكاة تعليمية.
+===================================================== */
 
-const answer = "falcon2026";
-const hashValue = "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08";
+let language="en";
+let stage=0;
+let hintLevel=0;
+let zipUnlocked=false;
+let noteExtracted=false;
+let hashIdentified=false;
+let passwordRecovered=false;
+let terminalBusy=false;
+let finalSolved=false;
 
-function toggleLang(){
-  lang = lang === "en" ? "ar" : "en";
-  document.documentElement.lang = lang;
-  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-  document.getElementById("langBtn").textContent =
-    lang === "ar" ? "English" : "العربية";
-  document.querySelectorAll("[data-en]").forEach(el=>{
-    el.textContent = el.dataset[lang];
-  });
-  document.getElementById("command").placeholder =
-    lang === "ar" ? "اكتب help ثم اضغط Enter..." : "Type help and press Enter...";
-  document.getElementById("finalAnswer").placeholder =
-    lang === "ar" ? "اكتب كلمة المرور النهائية..." : "Enter final password...";
-}
-function say(en,ar){return lang==="ar"?ar:en}
+const ZIP_PASSWORD="northstar7";
+const FINAL_PASSWORD="falcon2026";
+const FAKE_HASH="9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08";
 
-function log(text, cls=""){
-  const t=document.getElementById("terminal");
-  t.innerHTML += "\n<span class='"+cls+"'>"+text+"</span>";
-  t.scrollTop=t.scrollHeight;
+const wordlist=[
+ "password","admin","welcome","123456","letmein",
+ "northstar","northstar7","qwerty","security","computer",
+ "winter2026","falcon","falcon2026"
+];
+
+const hiddenNote=
+"----------------------------------------\n"+
+"RECOVERED MESSAGE — HT-001\n"+
+"----------------------------------------\n\n"+
+"Good work, investigator.\n"+
+"The final credential is protected by a hash.\n\n"+
+"Hash Type: SHA-256\n"+
+"Hash Value:\n"+FAKE_HASH+"\n\n"+
+"Hint: The password is a common word followed by a year.\n"+
+"----------------------------------------";
+
+const hints=[
+ {en:"The desktop contains an encrypted archive and a text file. Think about a command-line archive utility.",ar:"سطح المكتب فيه ملف ZIP مقفل وملف قائمة كلمات مرور. فكر في برنامج فك ضغط يعمل من الطرفية."},
+ {en:"The fictional archive tool is called 7z. Try its help command, then inspect the wordlist file.",ar:"اسم أداة فك الضغط الوهمية 7z. جرب أمر help حقها، وافتح ملف passwords.txt وشوف محتواه."},
+ {en:"The archive password is one of the entries in passwords.txt. Use the archive tool with the wordlist option.",ar:"كلمة مرور الأرشيف موجودة ضمن passwords.txt. استخدم خيار قائمة الكلمات مع أداة فك الضغط."},
+ {en:"After unlocking the archive, inspect field_photo.png. The fictional tool for hidden image data is steghide.",ar:"بعد فك الأرشيف، فتش صورة field_photo.png. الأداة الوهمية لاستخراج النص المخفي اسمها steghide."},
+ {en:"Open hidden_note.txt. It contains a SHA-256 hash. Use hashid to identify it and hashcat with the wordlist to simulate recovery.",ar:"افتح hidden_note.txt. بتلقى هاش SHA-256. استخدم hashid لتحديده ثم hashcat مع قائمة الكلمات لمحاكاة استرجاع كلمة المرور."}
+];
+
+function say(en,ar){return language==="ar"?ar:en}
+function toast(message){
+ const t=document.getElementById("toast");
+ t.textContent=message;t.style.display="block";
+ setTimeout(()=>t.style.display="none",2600);
 }
-function note(text){
-  const n=document.getElementById("notes");
-  n.innerHTML += "<p>• "+text+"</p>";
+function bootComputer(){
+ document.getElementById("startScreen").style.display="none";
+ document.getElementById("desktop").style.display="block";
+ document.getElementById("onlineStatus").textContent="● WORKSTATION ONLINE";
+ openWindow("terminal");
+ print("Boot sequence complete.","green");
+ print("User: analyst","normal");
+ print("Case: HT-001","normal");
+ print("Evidence archive detected on Desktop.","yellow");
+ print("Type 'help' to see available commands.","green");
 }
-function updateProgress(){
-  const percent=[0,20,40,60,80,100][stage];
-  document.getElementById("progressText").textContent=percent+"%";
-  document.getElementById("progressBar").style.width=percent+"%";
-  document.getElementById("stageText").textContent=
-    say("Stage ","المرحلة ")+(Math.min(stage+1,5))+" / 5";
-  document.getElementById("points").textContent=points;
+function selectIcon(el){
+ document.querySelectorAll(".desk-icon").forEach(x=>x.classList.remove("selected"));
+ el.classList.add("selected");
 }
-function completeStep(n,score){
-  if(stage<n){
-    stage=n;points+=score;updateProgress();
+function dragFile(event){
+ event.dataTransfer.setData("text/plain",event.currentTarget.dataset.file);
+}
+function dropFile(event){
+ event.preventDefault();
+ const file=event.dataTransfer.getData("text/plain");
+ if(!file)return;
+ const input=document.getElementById("termInput");
+ input.value += (input.value?" ":"")+file;
+ input.focus();
+}
+function openWindow(name){
+ const ids={
+  terminal:"terminalWindow",explorer:"explorerWindow",
+  note:"noteWindow",image:"imageWindow",
+  computer:"computerWindow",recycle:"recycleWindow"
+ };
+ const id=ids[name];
+ if(!id)return;
+ document.querySelectorAll(".window").forEach(w=>w.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ if(name==="terminal")document.getElementById("termInput").focus();
+ if(name==="explorer")renderExplorer();
+}
+function closeWindow(id){document.getElementById(id).classList.remove("active")}
+function minimizeWindow(id){document.getElementById(id).classList.remove("active")}
+function maximizeWindow(id){
+ const w=document.getElementById(id);
+ if(w.dataset.max==="yes"){
+  w.style.width="min(790px,94vw)";
+  w.style.height="min(510px,76vh)";
+  w.style.top="48%";w.dataset.max="no";
+ }else{
+  w.style.width="96vw";w.style.height="calc(100% - 65px)";
+  w.style.top="48%";w.dataset.max="yes";
+ }
+}
+function openZip(){
+ if(!zipUnlocked){
+  toast(say("Archive is encrypted. Use the terminal.","الملف مقفل. استخدم الطرفية."));
+  return;
+ }
+ openWindow("explorer");
+}
+function openWordlist(){
+ openWindow("note");
+ document.getElementById("noteContent").textContent=
+ "PASSWORDS.TXT — TRAINING WORDLIST\n\n"+wordlist.join("\n");
+}
+function renderExplorer(){
+ const content=document.getElementById("explorerContent");
+ document.getElementById("explorerTitle").textContent=
+ zipUnlocked?"📁 evidence.zip — Extracted Files":"📁 File Explorer";
+ if(!zipUnlocked){
+  content.innerHTML="<p style='color:var(--muted)'>Archive is locked.</p>";
+  return;
+ }
+ content.innerHTML=`
+ <div class="desktop-title">Desktop / evidence.zip /</div>
+ <div class="file-row" onclick="openImage()">
+  <span class="emoji">🖼️</span><div><b>field_photo.png</b><small>PNG Image • 1.8 MB</small></div>
+ </div>
+ <div class="file-row" onclick="openReadme()">
+  <span class="emoji">📄</span><div><b>readme.txt</b><small>Text Document • 240 B</small></div>
+ </div>
+ <div class="file-row">
+  <span class="emoji">📋</span><div><b>system.log</b><small>System Log • 4 KB</small></div>
+ </div>
+ ${noteExtracted?'<div class="file-row" onclick="openNote()"><span class="emoji">📝</span><div><b>hidden_note.txt</b><small>Recovered payload • 512 B</small></div><span class="tag">RECOVERED</span></div>':""}
+ `;
+}
+function openImage(){
+ if(!zipUnlocked)return;
+ openWindow("image");
+}
+function openNote(){
+ if(!noteExtracted){toast("File not recovered yet.");return}
+ document.getElementById("noteContent").textContent=hiddenNote;
+ openWindow("note");
+}
+function openReadme(){
+ document.getElementById("noteContent").textContent=
+ "FIELD INVESTIGATION — HT-001\n\n"+
+ "The image was recovered from the workstation.\n"+
+ "The original operator may have embedded information inside it.\n"+
+ "Inspect all evidence carefully.";
+ openWindow("note");
+}
+function updateStage(n){
+ stage=Math.max(stage,n);
+ const percent=[0,20,40,60,80,100][stage];
+ document.getElementById("missionBar").style.width=percent+"%";
+ document.getElementById("progressText").textContent=percent+"%";
+ for(let i=1;i<=5;i++){
+  const el=document.getElementById("s"+i);
+  if(i<=stage){el.classList.add("done");el.textContent="✓ "+[
+   "Unlock archive","Inspect image","Recover hidden note",
+   "Recover final password","Submit final answer"
+  ][i-1]}
+ }
+}
+function print(text,type="normal"){
+ const out=document.getElementById("terminalOutput");
+ const line=document.createElement("div");
+ line.className="term-"+(type==="normal"?"line":type);
+ line.textContent=text;
+ out.appendChild(line);
+ out.scrollTop=out.scrollHeight;
+}
+function terminalKey(e){
+ if(e.key==="Enter")executeCommand();
+}
+function executeCommand(){
+ if(terminalBusy)return;
+ const input=document.getElementById("termInput");
+ const raw=input.value.trim();
+ if(!raw)return;
+ input.value="";
+ print("analyst@HT-001:~$ "+raw,"yellow");
+ const parts=raw.match(/"[^"]+"|'[^']+'|\S+/g)||[];
+ const cmd=parts[0].toLowerCase();
+ const args=parts.slice(1).map(x=>x.replace(/^["']|["']$/g,""));
+ const full=args.join(" ").toLowerCase();
+
+ if(cmd==="help"){
+  print("AVAILABLE SIMULATED COMMANDS:","green");
+  print("help                     Show commands");
+  print("ls                       List desktop files");
+  print("dir                      List files");
+  print("cd evidence              Open extracted folder");
+  print("7z help                  Archive utility help");
+  print("7z x evidence.zip -w passwords.txt");
+  print("steghide help            Image tool help");
+  print("steghide extract -sf field_photo.png");
+  print("hashid hidden_note.txt");
+  print("hashcat hidden_note.txt passwords.txt");
+  print("cat readme.txt");
+  print("cat hidden_note.txt");
+  print("clear");
+  return;
+ }
+ if(cmd==="clear"){
+  document.getElementById("terminalOutput").innerHTML="";
+  return;
+ }
+ if(cmd==="ls"||cmd==="dir"){
+  print("evidence.zip   passwords.txt   My Computer");
+  if(zipUnlocked)print("evidence/ [EXTRACTED]","green");
+  return;
+ }
+ if(cmd==="pwd"){print("/home/analyst/Desktop");return}
+ if(cmd==="7z"){
+  if(args[0]==="help"||!args.length){
+   print("7-ZIP SIMULATOR v23.01","green");
+   print("Usage: 7z x evidence.zip -w passwords.txt");
+   print("Options: x = extract | -w = wordlist");
+   print("Drag the archive and wordlist icons into terminal to insert their names.");
+   return;
   }
-}
-
-function zipAudit(){
-  if(stage>0)return;
-  const btn=document.getElementById("zipBtn");
-  btn.disabled=true;
-  const bar=document.querySelector("#zipProgress div");
-  let p=0;
-  log("zip-audit --dictionary basic-list.txt","green");
-  const timer=setInterval(()=>{
-    p+=10;bar.style.width=p+"%";
-    if(p>=100){
-      clearInterval(timer);
-      document.getElementById("zipResult").style.display="block";
-      document.getElementById("zipResult").textContent=
-        "SIMULATION RESULT: Password recovered: northstar7";
-      document.getElementById("zipLock").textContent="🔓";
-      document.getElementById("archiveFiles").classList.remove("hidden");
-      document.getElementById("stegoBtn").disabled=false;
-      log("[+] Archive unlocked: evidence.zip","green");
-      log("[+] Simulated password: northstar7","yellow");
-      note(say("Archive unlocked. Three files discovered.","تم فتح الأرشيف والعثور على ثلاثة ملفات."));
-      completeStep(1,100);
-    }
-  },180);
-}
-
-function stegoScan(){
-  if(stage<1 || stage>1)return;
-  const btn=document.getElementById("stegoBtn");
-  btn.disabled=true;
-  log("stego-scan field_photo.png","green");
-  setTimeout(()=>{
-    document.getElementById("stegoResult").style.display="block";
-    document.getElementById("stegoResult").textContent=
-      "Hidden payload detected. Recovered: hidden_note.txt";
-    document.getElementById("hiddenFile").classList.remove("hidden");
-    document.getElementById("hashAnalyzeBtn").disabled=false;
-    log("[+] Embedded text payload detected.","green");
-    log("[+] File recovered: hidden_note.txt","yellow");
-    note(say("Image contains a hidden text payload.","الصورة تحتوي على نص مخفي."));
-    completeStep(2,150);
-  },1600);
-}
-
-function analyzeHash(){
-  if(stage<2 || stage>2)return;
-  document.getElementById("hashAnalyzeBtn").disabled=true;
-  log("hash-analyzer hidden_note.txt","green");
-  setTimeout(()=>{
-    document.getElementById("hashAnalyzeResult").style.display="block";
-    document.getElementById("hashAnalyzeResult").textContent=
-      "Hash detected: "+hashValue+"\nIdentified format: SHA-256 (simulation)";
-    document.getElementById("hashCrackBtn").disabled=false;
-    log("[+] Hash extracted from hidden_note.txt","green");
-    log("[+] Format identified: SHA-256","yellow");
-    note(say("SHA-256 hash identified.","تم تحديد نوع الهاش: SHA-256."));
-    completeStep(3,150);
-  },1300);
-}
-
-function crackHash(){
-  if(stage<3 || stage>3)return;
-  document.getElementById("hashCrackBtn").disabled=true;
-  log("password-recovery --mode dictionary","green");
-  const result=document.getElementById("hashCrackResult");
-  result.style.display="block";
-  let p=0;
-  const timer=setInterval(()=>{
-    p+=5;
-    result.textContent="Simulated dictionary test: "+p+"%";
-    if(p>=100){
-      clearInterval(timer);
-      recovered=true;
-      result.textContent=
-        "SIMULATION COMPLETE\nPassword recovered: falcon2026";
-      log("[+] Password recovered successfully.","green");
-      log("[+] Recovery completed.","yellow");
-      note(say("Final password recovered. Submit it below.","تم اكتشاف كلمة المرور النهائية. أدخلها بالأسفل."));
-      completeStep(4,200);
-    }
-  },100);
-}
-
-function submitAnswer(){
-  const value=document.getElementById("finalAnswer").value.trim();
-  const result=document.getElementById("finalResult");
-  result.style.display="block";
-  if(!recovered){
-    result.textContent=say("Complete the investigation first.","كمل التحقيق أول قبل إرسال الإجابة.");
-    return;
+  if(args[0].toLowerCase()==="x"){
+   if(zipUnlocked){print("Archive already extracted.","yellow");return}
+   if(!full.includes("evidence.zip")||!full.includes("passwords.txt")){
+    print("Missing archive or wordlist. Usage: 7z x evidence.zip -w passwords.txt","red");return;
+   }
+   runZipCrack();return;
   }
-  if(value.toLowerCase()===answer){
-    result.textContent=say(
-      "MISSION COMPLETE! ✓\nCase HT-001 solved. Final score: "+points+" points.",
-      "مبرووووك! ✓\nتم حل القضية HT-001. مجموع نقاطك: "+points
-    );
-    result.style.color="#16c79a";
-    log("[SUCCESS] CASE HT-001 CLOSED.","green");
-    stage=5;updateProgress();
-  }else{
-    result.textContent=say("Incorrect password. Review your findings.","كلمة المرور غلط. راجع الأدلة اللي جمعتها.");
-    result.style.color="#ff626c";
+  print("Unknown 7z option. Type 7z help.","red");return;
+ }
+ if(cmd==="cd"){
+  if(args[0]&&args[0].toLowerCase().includes("evidence")){
+   if(!zipUnlocked){print("Access denied: archive is still locked.","red");return}
+   print("Directory changed: /Desktop/evidence/","green");return;
   }
+  print("Directory not found.","red");return;
+ }
+ if(cmd==="steghide"){
+  if(args[0]==="help"||!args.length){
+   print("STEGHIDE SIMULATOR","green");
+   print("Usage: steghide extract -sf field_photo.png");
+   print("Extracts fictional hidden text payload from image.");
+   return;
+  }
+  if(args[0]==="extract"){
+   if(!zipUnlocked){print("Evidence archive not unlocked.","red");return}
+   if(!full.includes("field_photo.png")){
+    print("Image file not specified. Use: steghide extract -sf field_photo.png","red");return
+   }
+   runStego();return;
+  }
+  print("Unknown steghide command.","red");return;
+ }
+ if(cmd==="hashid"){
+  if(!noteExtracted){print("File not found. Recover hidden_note.txt first.","red");return}
+  if(!full.includes("hidden_note.txt")){print("Usage: hashid hidden_note.txt","red");return}
+  runHashId();return;
+ }
+ if(cmd==="hashcat"){
+  if(!noteExtracted){print("No recovered hash file found.","red");return}
+  if(!full.includes("hidden_note.txt")||!full.includes("passwords.txt")){
+   print("Usage: hashcat hidden_note.txt passwords.txt","red");return
+  }
+  if(!hashIdentified){print("Identify the hash first using hashid.","red");return}
+  runHashCrack();return;
+ }
+ if(cmd==="cat"||cmd==="type"){
+  if(!args.length){print("Usage: cat filename","red");return}
+  const file=args[0].toLowerCase();
+  if(file.includes("passwords")){
+   print("PASSWORDS.TXT — TRAINING WORDLIST","green");
+   wordlist.forEach(w=>print(w));
+   return;
+  }
+  if(file.includes("readme")){
+   print("FIELD INVESTIGATION — HT-001");
+   print("The image may contain embedded information.");
+   return;
+  }
+  if(file.includes("hidden_note")){
+   if(!noteExtracted){print("File not found.","red");return}
+   hiddenNote.split("\n").forEach(x=>print(x,"green"));
+   return;
+  }
+  print("File not found.","red");return;
+ }
+ if(cmd==="notepad"){
+  if(full.includes("passwords")){openWordlist();return}
+  if(full.includes("hidden_note")){openNote();return}
+  if(full.includes("readme")){openReadme();return}
+  print("Usage: notepad filename","red");return;
+ }
+ print("Command not found: "+cmd,"red");
 }
 
-function runCommand(){
-  const input=document.getElementById("command");
-  const cmd=input.value.trim().toLowerCase();
-  if(!cmd)return;
-  log("analyst@hidden-trace:~$ "+cmd,"yellow");
-  input.value="";
-  if(cmd==="help"){
-    log("Available simulated commands:");
-    log("  status       - Case status");
-    log("  ls           - List available evidence");
-    log("  zip-audit    - ZIP password simulation");
-    log("  stego-scan   - Image inspection");
-    log("  hash-analyze - Hash identification");
-    log("  hash-crack   - Password recovery");
-    log("  clear        - Clear terminal");
-  }else if(cmd==="clear"){
-    document.getElementById("terminal").textContent="Terminal cleared.\n";
-  }else if(cmd==="status"){
-    log("Case: HT-001 | Progress: "+document.getElementById("progressText").textContent);
-  }else if(cmd==="ls"){
-    log(stage>=1?"evidence.zip  field_photo.png  readme.txt  system.log":"evidence.zip [ENCRYPTED]");
-  }else if(cmd==="zip-audit"){
-    zipAudit();
-  }else if(cmd==="stego-scan"){
-    if(stage>=1)stegoScan();else log("Access denied: unlock archive first.","red");
-  }else if(cmd==="hash-analyze"){
-    if(stage>=2)analyzeHash();else log("No recovered note found.","red");
-  }else if(cmd==="hash-crack"){
-    if(stage>=3)crackHash();else log("No hash identified.","red");
-  }else{
-    log("bash: "+cmd+": command not found","red");
+function runZipCrack(){
+ terminalBusy=true;
+ print("7-ZIP SIMULATOR: Starting archive password audit...","green");
+ print("Loading passwords.txt ...");
+ print("Archive: evidence.zip");
+ print("Mode: educational dictionary simulation");
+ let i=0;
+ const interval=setInterval(()=>{
+  if(i>=wordlist.length){
+   clearInterval(interval);terminalBusy=false;
+   print("No password found in training list.","red");return;
   }
+  const word=wordlist[i];
+  print("["+String(i+1).padStart(2,"0")+"/"+wordlist.length+"] Testing: "+word);
+  if(word===ZIP_PASSWORD){
+   clearInterval(interval);
+   setTimeout(()=>{
+    zipUnlocked=true;terminalBusy=false;
+    print("PASSWORD MATCH: "+word,"green");
+    print("Archive successfully extracted to /Desktop/evidence/","green");
+    print("3 files recovered.","yellow");
+    updateStage(1);
+    toast(say("Archive unlocked!","تم فك ضغط الأرشيف!"));
+    renderExplorer();
+   },500);
+  }
+  i++;
+ },650);
 }
+
+function runStego(){
+ terminalBusy=true;
+ print("STEGHIDE SIMULATOR: Inspecting image structure...");
+ let p=0;
+ const timer=setInterval(()=>{
+  p+=20;print("Scanning image data... "+p+"%");
+  if(p>=100){
+   clearInterval(timer);terminalBusy=false;
+   noteExtracted=true;
+   print("Embedded payload detected!","green");
+   print("Recovered file: hidden_note.txt","yellow");
+   print("Output: /Desktop/evidence/hidden_note.txt","green");
+   updateStage(3);
+   renderExplorer();
+   toast(say("Hidden text recovered!","تم استخراج النص المخفي!"));
+  }
+ },500);
+}
+function runHashId(){
+ terminalBusy=true;
+ print("HASHID SIMULATOR: Analyzing hash structure...");
+ setTimeout(()=>{
+  terminalBusy=false;hashIdentified=true;
+  print("[+] Hash format: SHA-256","green");
+  print("[+] Length: 64 hexadecimal characters");
+  print("[+] Confidence: HIGH","yellow");
+  updateStage(3);
+ },1400);
+}
+function runHashCrack(){
+ terminalBusy=true;
+ print("HASHCAT SIMULATOR: Starting dictionary recovery...");
+ print("Mode: SHA-256 / Wordlist: passwords.txt");
+ let i=0;
+ const interval=setInterval(()=>{
+  if(i>=wordlist.length){
+   clearInterval(interval);terminalBusy=false;
+   print("No match found.","red");return;
+  }
+  print("Candidate "+(i+1)+"/"+wordlist.length+": "+wordlist[i]);
+  if(wordlist[i]===FINAL_PASSWORD){
+   clearInterval(interval);
+   setTimeout(()=>{
+    terminalBusy=false;passwordRecovered=true;
+    print("MATCH FOUND: "+FINAL_PASSWORD,"green");
+    print("Recovery complete.","yellow");
+    updateStage(4);
+    document.getElementById("finalMessage").textContent=
+     say("The final credential has been recovered. Enter it below to close the case.",
+         "تم استرجاع كلمة المرور النهائية. أدخلها بالأسفل لإغلاق القضية.");
+    document.getElementById("finalPanel").style.display="flex";
+   },500);
+  }
+  i++;
+ },600);
+}
+
+function showHint(){
+ document.getElementById("hintBox").style.display="block";
+ document.getElementById("hintText").textContent=hints[hintLevel]. [language];
+}
+function nextHint(){
+ hintLevel=Math.min(hintLevel+1,hints.length-1);
+ document.getElementById("hintText").textContent=hints[hintLevel][language];
+ if(hintLevel===hints.length-1)
+  document.getElementById("nextHintBtn").disabled=true;
+}
+function closeHint(){document.getElementById("hintBox").style.display="none"}
+function closeFinal(){document.getElementById("finalPanel").style.display="none"}
+function checkFinal(){
+ const val=document.getElementById("finalAnswer").value.trim().toLowerCase();
+ const feedback=document.getElementById("finalFeedback");
+ if(!passwordRecovered){
+  feedback.textContent="Complete the investigation first.";return;
+ }
+ if(val===FINAL_PASSWORD){
+  finalSolved=true;
+  feedback.style.color="var(--green)";
+  feedback.textContent="✓ CASE HT-001 SUCCESSFULLY CLOSED!";
+  updateStage(5);
+  document.getElementById("finalMessage").textContent=
+   "Congratulations, investigator. All evidence recovered.";
+  toast("MISSION COMPLETE!");
+ }else{
+  feedback.style.color="var(--red)";
+  feedback.textContent="Incorrect password. Review the recovered evidence.";
+ }
+}
+function toggleLanguage(){
+ language=language==="en"?"ar":"en";
+ document.documentElement.lang=language;
+ document.documentElement.dir=language==="ar"?"rtl":"ltr";
+ document.getElementById("languageBtn").textContent=
+  language==="ar"?"English":"العربية";
+ document.querySelectorAll("[data-en]").forEach(el=>{
+  el.textContent=el.dataset[language];
+ });
+ if(document.getElementById("hintBox").style.display==="block")
+  document.getElementById("hintText").textContent=hints[hintLevel][language];
+}
+function openFinal(){document.getElementById("finalPanel").style.display="flex"}
+function clockTick(){
+ const d=new Date();
+ document.getElementById("clock").textContent=
+  d.toLocaleTimeString(language==="ar"?"ar-SA":"en-US",{hour:"2-digit",minute:"2-digit"});
+}
+setInterval(clockTick,1000);
+clockTick();
 </script>
 </body>
 </html>
