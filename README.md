@@ -1,6 +1,13 @@
 # HIDDEN TRACE 🔍
 **A Virtual Digital Forensics Lab | مختبر تحقيق جنائي رقمي تفاعلي**
 
+
+🌐 **Try it here | جرّب المشروع:**
+
+- **Main:** https://ibi0.github.io/Mission-Briefing/
+- **Alternative:** https://mission-briefing-dfr9.netlify.app/
+
+
 Explore a virtual computer, investigate suspicious files, uncover hidden data, and solve cybersecurity challenges. | استكشف كمبيوتر وهمي، حقق في الملفات المشبوهة، اكتشف البيانات المخفية، وحل تحديات الأمن السيبراني.
 
 ## Features | المميزات
